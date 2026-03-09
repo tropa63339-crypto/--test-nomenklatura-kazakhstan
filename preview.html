@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тест по физическим объектам Казахстана</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121a33;
+      --text:#eef2ff;
+      --muted:#aab4d6;
+      --line:rgba(255,255,255,.12);
+      --ok:#39d98a;
+      --bad:#ff6b6b;
+      --accent:#6ea8ff;
+      --warn:#ffd166;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:linear-gradient(180deg, #101935, #0b1020);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    .container{
+      max-width:950px;
+      margin:0 auto;
+      padding:24px 16px;
+    }
+
+    h1{
+      margin:0 0 20px;
+      font-size:28px;
+      text-align:center;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:20px;
+      box-shadow:0 10px 30px rgba(0,0,0,.25);
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+      color:var(--muted);
+      font-size:15px;
+    }
+
+    .timer{
+      color:var(--warn);
+      font-weight:700;
+    }
+
+    .question{
+      display:grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap:20px;
+      align-items:start;
+    }
+
+    .description{
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:16px;
+      min-height:220px;
+    }
+
+    .description h2{
+      margin:0 0 10px;
+      font-size:20px;
+    }
+
+    .description p{
+      margin:0;
+      line-height:1.6;
+      font-size:17px;
+    }
+
+    .imageBox{
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px;
+    }
+
+    .imageBox img{
+      width:100%;
+      height:280px;
+      object-fit:cover;
+      border-radius:12px;
+      display:block;
+      background:#fff;
+    }
+
+    .controls{
+      margin-top:20px;
+      display:grid;
+      gap:12px;
+    }
+
+    input{
+      width:100%;
+      padding:14px 16px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:#0f1730;
+      color:var(--text);
+      font-size:16px;
+      outline:none;
+    }
+
+    input:focus{
+      border-color:var(--accent);
+    }
+
+    .buttons{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      padding:12px 18px;
+      border:none;
+      border-radius:14px;
+      font-size:15px;
+      cursor:pointer;
+      background:var(--accent);
+      color:white;
+      font-weight:600;
+    }
+
+    button.secondary{
+      background:#2b355f;
+    }
+
+    button:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+    }
+
+    .status{
+      min-height:50px;
+      font-size:16px;
+      font-weight:600;
+    }
+
+    .ok{ color:var(--ok); }
+    .bad{ color:var(--bad); }
+
+    .answer{
+      color:var(--muted);
+      font-weight:normal;
+      margin-top:6px;
+    }
+
+    .help{
+      margin-top:18px;
+      padding:14px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    code{
+      background:rgba(255,255,255,.06);
+      padding:2px 6px;
+      border-radius:6px;
+      color:#fff;
+    }
+
+    @media (max-width: 760px){
+      .question{
+        grid-template-columns:1fr;
+      }
+
+      .imageBox img{
+        height:220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Тест по физическим объектам Казахстана</h1>
+
+    <div class="card">
+      <div class="topbar">
+        <div>Вопрос: <b id="questionNumber">1</b></div>
+        <div>✅ Правильно: <b id="correctCount">0</b></div>
+        <div>❌ Ошибки: <b id="wrongCount">0</b></div>
+        <div class="timer">⏳ Осталось: <b id="timerValue">20</b> сек</div>
+      </div>
+
+      <div class="question">
+        <div class="description">
+          <h2>Описание</h2>
+          <p id="descriptionText"></p>
+        </div>
+
+        <div class="imageBox">
+          <img id="objectImage" alt="Фото объекта">
+        </div>
+      </div>
+
+      <div class="controls">
+        <input id="answerInput" type="text" placeholder="Напишите название объекта">
+
+        <div class="buttons">
+          <button id="checkBtn">Проверить</button>
+          <button id="nextBtn" class="secondary">Следующий вопрос</button>
+        </div>
+
+        <div id="status" class="status"></div>
+      </div>
+
+      <div class="help">
+        Чтобы поменять описание или фото, отредактируй массив <code>questions</code> внизу файла.<br>
+        Для своей картинки положи файл в ту же папку и укажи, например:
+        <code>image: "balkhash.jpg"</code><br>
+        Можно также использовать <code>.png</code> или <code>.webp</code>.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function svgDataUrl(svg) {
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    const images = {
+      caspian: svgDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+          <rect width="600" height="400" fill="#cfefff"/>
+          <rect y="240" width="600" height="160" fill="#56a8ff"/>
+          <path d="M0 260 C60 230,120 290,180 260 C240 230,300 290,360 260 C420 230,480 290,540 260 C570 245,590 250,600 255 L600 400 L0 400 Z" fill="#2d82ea"/>
+          <path d="M60 220 C140 120,230 90,320 120 C410 150,490 120,560 70 L600 0 L0 0 L0 170 C30 190,40 210,60 220 Z" fill="#d8c88b"/>
+          <text x="300" y="45" text-anchor="middle" font-size="32" font-family="Arial" fill="#1e3a5f">Каспийское море</text>
+        </svg>
+      `),
+      aral: svgDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+          <rect width="600" height="400" fill="#eaf7ff"/>
+          <rect x="120" y="100" width="360" height="220" rx="80" fill="#63b7ff"/>
+          <rect x="210" y="140" width="90" height="70" rx="25" fill="#d7c37a"/>
+          <rect x="330" y="190" width="70" height="55" rx="20" fill="#d7c37a"/>
+          <text x="300" y="50" text-anchor="middle" font-size="30" font-family="Arial" fill="#20466e">Аральское море</text>
+        </svg>
+      `),
+      balkhash: svgDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+          <rect width="600" height="400" fill="#edf8ff"/>
+          <path d="M80 220 C130 180,220 180,280 200 C330 220,390 210,450 190 C500 175,540 190,550 220 C560 250,530 280,470 280 C430 280,370 260,320 250 C250 235,180 260,120 255 C90 252,70 240,80 220 Z" fill="#5caeff"/>
+          <text x="300" y="70" text-anchor="middle" font-size="30" font-family="Arial" fill="#20466e">Озеро Балхаш</text>
+        </svg>
+      `),
+      altai: svgDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+          <rect width="600" height="400" fill="#dff3ff"/>
+          <rect y="270" width="600" height="130" fill="#86c76c"/>
+          <polygon points="70,290 180,120 290,290" fill="#8b6a4f"/>
+          <polygon points="170,290 300,80 430,290" fill="#7c5d45"/>
+          <polygon points="320,290 450,130 560,290" fill="#927055"/>
+          <polygon points="150,170 180,120 210,170" fill="#ffffff"/>
+          <polygon points="270,130 300,80 330,130" fill="#ffffff"/>
+          <polygon points="420,180 450,130 480,180" fill="#ffffff"/>
+          <text x="300" y="50" text-anchor="middle" font-size="32" font-family="Arial" fill="#29465a">Алтай</text>
+        </svg>
+      `),
+      tianshan: svgDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+          <rect width="600" height="400" fill="#dff4ff"/>
+          <rect y="285" width="600" height="115" fill="#8ed072"/>
+          <polygon points="30,300 140,150 250,300" fill="#8c6a50"/>
+          <polygon points="170,300 300,100 430,300" fill="#735741"/>
+          <polygon points="330,300 450,140 570,300" fill="#91725b"/>
+          <polygon points="115,185 140,150 165,185" fill="#fff"/>
+          <polygon points="275,140 300,100 325,140" fill="#fff"/>
+          <polygon points="425,175 450,140 475,175" fill="#fff"/>
+          <text x="300" y="52" text-anchor="middle" font-size="32" font-family="Arial" fill="#29465a">Тянь-Шань</text>
+        </svg>
+      `),
+      irtysh: svgDataUrl(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+          <rect width="600" height="400" fill="#e9f7e4"/>
+          <path d="M420 0 C380 60,440 100,390 160 C340 220,410 260,360 320 C330 355,340 380,320 400" fill="none" stroke="#4aa6ff" stroke-width="30" stroke-linecap="round"/>
+          <path d="M420 0 C380 60,440 100,390 160 C340 220,410 260,360 320 C330 355,340 380,320 400" fill="none" stroke="#2b7de0" stroke-width="16" stroke-linecap="round"/>
+          <text x="300" y="50" text-anchor="middle" font-size="32" font-family="Arial" fill="#2f5341">Иртыш</text>
+        </svg>
+      `)
+    };
+
+    // =========================
+    // РЕДАКТИРУЙ ЭТОТ МАССИВ
+    // =========================
+    const questions = [
+      {
+        answer: "Каспийское море",
+        aliases: ["каспий", "каспийское море"],
+        description: "Это крупнейший замкнутый водоём мира. Расположен на западе Казахстана.",
+        image: images.caspian
+      },
+      {
+        answer: "Аральское море",
+        aliases: ["аральское море", "арал"],
+        description: "Этот водоём находится на юго-западе Казахстана и сильно уменьшился в размерах.",
+        image: images.aral
+      },
+      {
+        answer: "Озеро Балхаш",
+        aliases: ["балхаш", "озеро балхаш"],
+        description: "Крупное озеро на юго-востоке Казахстана. Известно тем, что одна его часть более пресная, а другая — солёная.",
+        image: images.balkhash
+      },
+      {
+        answer: "Алтай",
+        aliases: ["алтай"],
+        description: "Горная система на востоке Казахстана, известная высокими вершинами и лесами.",
+        image: images.altai
+      },
+      {
+        answer: "Тянь-Шань",
+        aliases: ["тянь-шань", "тянь шань", "тяньшань"],
+        description: "Крупная горная система на юго-востоке Казахстана, рядом с границей Кыргызстана и Китая.",
+        image: images.tianshan
+      },
+      {
+        answer: "Иртыш",
+        aliases: ["иртыш", "река иртыш"],
+        description: "Одна из крупнейших рек Казахстана. Протекает через восточную и северо-восточную часть страны.",
+        image: images.irtysh
+      }
+
+      // пример, как добавить своё фото:
+      // {
+      //   answer: "Озеро Зайсан",
+      //   aliases: ["зайсан", "озеро зайсан"],
+      //   description: "Озеро на востоке Казахстана.",
+      //   image: "zaisan.jpg"
+      // }
+    ];
+
+    let currentIndex = 0;
+    let correct = 0;
+    let wrong = 0;
+    let shuffledQuestions = [];
+    let timeLeft = 20;
+    let timerId = null;
+    let isAnswered = false;
+
+    const descriptionText = document.getElementById("descriptionText");
+    const objectImage = document.getElementById("objectImage");
+    const answerInput = document.getElementById("answerInput");
+    const status = document.getElementById("status");
+    const questionNumber = document.getElementById("questionNumber");
+    const correctCount = document.getElementById("correctCount");
+    const wrongCount = document.getElementById("wrongCount");
+    const timerValue = document.getElementById("timerValue");
+    const checkBtn = document.getElementById("checkBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function normalize(text) {
+      return text
+        .toLowerCase()
+        .replaceAll("ё", "е")
+        .replaceAll("—", "-")
+        .replaceAll("–", "-")
+        .replace(/[.,!?;:()"]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeLeft = 20;
+      timerValue.textContent = timeLeft;
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        timerValue.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleTimeOut();
+        }
+      }, 1000);
+    }
+
+    function finishQuestion(messageHtml, statusClass) {
+      isAnswered = true;
+      stopTimer();
+      status.className = "status " + statusClass;
+      status.innerHTML = messageHtml;
+      checkBtn.disabled = true;
+      answerInput.disabled = true;
+    }
+
+    function handleTimeOut() {
+      if (isAnswered) return;
+
+      const q = shuffledQuestions[currentIndex];
+      wrong++;
+      wrongCount.textContent = wrong;
+
+      finishQuestion(
+        `⏰ Время вышло.<div class="answer">Правильный ответ: ${q.answer}</div>`,
+        "bad"
+      );
+    }
+
+    function loadQuestion() {
+      stopTimer();
+
+      if (currentIndex >= shuffledQuestions.length) {
+        status.className = "status ok";
+        status.innerHTML = `Тест завершён! Правильных ответов: ${correct}, ошибок: ${wrong}.`;
+        descriptionText.textContent = "Все вопросы закончились.";
+        objectImage.src = "";
+        answerInput.value = "";
+        answerInput.disabled = true;
+        checkBtn.disabled = true;
+        nextBtn.disabled = true;
+        timerValue.textContent = "0";
+        return;
+      }
+
+      const q = shuffledQuestions[currentIndex];
+      isAnswered = false;
+
+      questionNumber.textContent = currentIndex + 1;
+      descriptionText.textContent = q.description;
+      objectImage.src = q.image;
+      objectImage.alt = q.answer;
+
+      answerInput.value = "";
+      answerInput.disabled = false;
+      checkBtn.disabled = false;
+
+      status.textContent = "";
+      status.className = "status";
+
+      answerInput.focus();
+      startTimer();
+    }
+
+    function checkAnswer() {
+      if (isAnswered) return;
+
+      const q = shuffledQuestions[currentIndex];
+      const userAnswer = normalize(answerInput.value);
+
+      if (!userAnswer) {
+        status.className = "status bad";
+        status.textContent = "Введите ответ.";
+        return;
+      }
+
+      const isCorrectAnswer = q.aliases.map(normalize).includes(userAnswer);
+
+      if (isCorrectAnswer) {
+        correct++;
+        correctCount.textContent = correct;
+
+        finishQuestion("✅ Правильно!", "ok");
+      } else {
+        wrong++;
+        wrongCount.textContent = wrong;
+
+        finishQuestion(
+          `❌ Неправильно.<div class="answer">Правильный ответ: ${q.answer}</div>`,
+          "bad"
+        );
+      }
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      loadQuestion();
+    }
+
+    checkBtn.addEventListener("click", checkAnswer);
+    nextBtn.addEventListener("click", nextQuestion);
+
+    answerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        checkAnswer();
+      }
+    });
+
+    shuffledQuestions = shuffle(questions);
+    loadQuestion();
+  </script>
+</body>
+</html>
